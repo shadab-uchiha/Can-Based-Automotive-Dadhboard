@@ -5,7 +5,7 @@ CAN_Frame make_frame(uint16_t id, uint16_t value)
     CAN_Frame frame = {0};
     frame.id = id;
 
-    // Speed and RPM need two bytes.
+
     if (id == SPEED_ID || id == RPM_ID) {
         frame.len = 2;
         frame.data[0] = value & 0xFF;
@@ -22,7 +22,7 @@ int update_dashboard(Dashboard *dash, const CAN_Frame *frame)
 {
     uint16_t value;
 
-    // ID tells us which dashboard value to update.
+
     switch (frame->id) {
     case SPEED_ID:
     case RPM_ID:

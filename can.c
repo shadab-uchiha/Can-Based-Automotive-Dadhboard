@@ -1,14 +1,14 @@
 #include "stm32f1xx.h"
 #include "can.h"
 
-// Bounded register polling avoids hanging forever if CAN fails.
+
 #define TIMEOUT 1000000U
 
 int can_init(void)
 {
     RCC->APB1ENR |= RCC_APB1ENR_CAN1EN;
 
-    // Exit sleep and request initialization mode.
+
     CAN1->MCR &= ~CAN_MCR_SLEEP;
     CAN1->MCR |= CAN_MCR_INRQ;
 
@@ -17,12 +17,12 @@ int can_init(void)
         if (--timeout == 0) return 0;
     }
 
-    // APB1 = 8 MHz, prescaler 4, 16 time quanta = 125 kbit/s.
-    // Silent loopback: own transmit frames are received internally.
+
+
     CAN1->BTR = (1U << 31) | (1U << 30) |
                 (1U << 20) | (12U << 16) | 3U;
 
-    // Filter bank 0: 32-bit mask mode; accept all IDs into FIFO 0.
+
     CAN1->FMR |= CAN_FMR_FINIT;
     CAN1->FA1R &= ~1U;
     CAN1->FM1R &= ~1U;
@@ -51,10 +51,10 @@ int can_send(const CAN_Frame *frame)
         if (--timeout == 0) return 0;
     }
 
-    // Clear previous mailbox completion flag.
+
     CAN1->TSR = CAN_TSR_RQCP0;
 
-    // Standard 11-bit ID, data frame, mailbox 0.
+
     CAN1->sTxMailBox[0].TIR = (uint32_t)frame->id << 21;
     CAN1->sTxMailBox[0].TDTR = frame->len;
     CAN1->sTxMailBox[0].TDLR = frame->data[0];
@@ -62,7 +62,7 @@ int can_send(const CAN_Frame *frame)
         CAN1->sTxMailBox[0].TDLR |= (uint32_t)frame->data[1] << 8;
 
     CAN1->sTxMailBox[0].TDHR = 0;
-    CAN1->sTxMailBox[0].TIR |= 1U; // TX request
+    CAN1->sTxMailBox[0].TIR |= 1U;
 
     timeout = TIMEOUT;
     while (!(CAN1->TSR & CAN_TSR_RQCP0)) {
@@ -88,7 +88,7 @@ int can_receive(CAN_Frame *frame)
     uint8_t len = CAN1->sFIFOMailBox[0].RDTR & 0x0F;
     uint32_t data = CAN1->sFIFOMailBox[0].RDLR;
 
-    // Release FIFO after reading. Reject non-data or extended frames.
+
     CAN1->RF0R = CAN_RF0R_RFOM0;
     if ((rir & 6U) || len == 0 || len > 2)
         return 0;

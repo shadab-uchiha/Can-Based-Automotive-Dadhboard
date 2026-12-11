@@ -21,7 +21,7 @@ int main(void)
             continue;
         }
 
-        // Simulated CAN frames: no physical CAN bus on a PC.
+
         frame = make_frame(SPEED_ID, speed);
         update_dashboard(&dash, &frame);
 

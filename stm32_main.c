@@ -3,12 +3,12 @@
 #include "dashboard.h"
 #include <stdio.h>
 
-// STM32F103: reset clock HSI 8 MHz; USART1 TX PA9, 9600 baud.
+
 static void uart_init(void)
 {
     RCC->APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_USART1EN;
     GPIOA->CRH &= ~(0xFU << 4);
-    GPIOA->CRH |= (0xBU << 4); // PA9: alternate function push-pull
+    GPIOA->CRH |= (0xBU << 4);
     USART1->BRR = 833;
     USART1->CR1 = USART_CR1_TE | USART_CR1_UE;
 }
@@ -25,7 +25,7 @@ static void delay_ms(uint32_t ms)
 {
     SysTick->LOAD = 8000 - 1;
     SysTick->VAL = 0;
-    SysTick->CTRL = 5; // CPU clock, counter enabled, no interrupt
+    SysTick->CTRL = 5;
 
     while (ms--) {
         while (!(SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk)) {}
@@ -64,7 +64,7 @@ int main(void)
     uart_print("CAN Based Automotive Dashboard - loopback demo\r\n");
 
     while (1) {
-        // Demo values only: no real speed or RPM sensor.
+
         if (send_value(&dash, SPEED_ID, speed) &&
             send_value(&dash, RPM_ID, speed * 50) &&
             send_value(&dash, GEAR_ID, speed / 20) &&
