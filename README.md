@@ -55,6 +55,14 @@ gcc -std=c11 -Wall -Wextra dashboard.c test.c -o test
 ./test
 ```
 
+## Test output
+
+Actual output from the PC simulation and C unit tests.
+
+![PC simulation and unit test output](pc-test-output.png)
+
+This verifies the simulated dashboard logic only; STM32 hardware testing is pending.
+
 ## Try on STM32F103
 
 1. Create a blank CMSIS/register-level STM32F103 project in STM32CubeIDE
