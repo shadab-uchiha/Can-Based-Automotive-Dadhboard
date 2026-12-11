@@ -1,0 +1,6 @@
+dashboard
+test
+*.exe
+*.o
+Debug/
+Release/
