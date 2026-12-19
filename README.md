@@ -66,9 +66,17 @@ Result: `All dashboard tests passed.`
 | Invalid speed, RPM, gear and indicator | Rejected |
 | Incorrect data length and unknown ID | Rejected |
 
-Earlier PC simulation and C unit test output:
+### Windows GCC compilation and execution
 
-![PC simulation test evidence](pc-test-output.png)
+Actual Command Prompt screenshot from 19 Dec 2026 showing successful compilation, simulated CAN frame output, and invalid input rejection.
+
+![Windows GCC compilation and dashboard execution](pc-compile-run.webp)
+
+### Unit test results
+
+Actual Command Prompt screenshot showing successful compilation with strict warnings and all dashboard tests passing.
+
+![Windows GCC unit test results](unit-test-results.webp)
 
 This evidence verifies software logic only, not a physical CAN bus.
 
