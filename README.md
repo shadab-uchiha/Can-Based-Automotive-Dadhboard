@@ -1,96 +1,97 @@
-# CAN Based Automotive Dashboard
+# CAN-Based Automotive Dashboard (Software Simulation)
 
-A small Embedded C learning project for automotive CAN communication.
-It shows speed, RPM, gear and indicator status on a terminal.
+An Embedded C learning project that demonstrates how CAN message IDs and data bytes represent vehicle speed, RPM, gear and indicators.
 
-## Project status
-
-- PC simulation and dashboard unit tests: built and tested with GCC.
-- STM32F103 firmware: CMSIS register-level silent-loopback example.
-  Hardware build and flash testing have not been performed.
-- Not a production dashboard. Inputs are simulated, not vehicle measurements.
+**Status: PC simulation and unit tests verified with GCC. Physical CAN communication and STM32 hardware have not been tested.**
 
 ## How it works
 
-The simulated ECU packs a value into a CAN frame. The dashboard checks the
-message ID and length, decodes the bytes and updates the correct variable.
+```text
+Simulated ECU -> CAN frame -> Frame decoder -> Dashboard
+```
 
-| Signal | CAN ID | Bytes | Range |
-|---|---|---|---|
+1. Enter sample vehicle values.
+2. Pack them into simulated CAN frames.
+3. Check the ID, data length and value range.
+4. Decode the bytes and update the dashboard.
+
+| Signal | CAN ID | DLC | Valid values |
+| --- | --- | --- | --- |
 | Speed | 0x100 | 2 | 0-200 km/h |
-| Gear | 0x101 | 1 | 0=N, 1-5=forward, 6=reverse |
 | RPM | 0x102 | 2 | 0-6000 |
+| Gear | 0x101 | 1 | 0=N, 1-5=forward, 6=reverse |
 | Indicator | 0x103 | 1 | 0=OFF, 1=LEFT, 2=RIGHT, 3=HAZARD |
 
-Two-byte values use little-endian order: the low byte is sent first.
-For example, RPM 3000 (0x0BB8) is sent as B8 0B.
+These are example IDs, not a real vehicle's CAN database.
 
-## Files
+## Run the demo
 
-- dashboard.c and .h: frame packing and dashboard logic.
-- pc_main.c: interactive simulation.
-- test.c: input and frame validation tests.
-- stm32_main.c: UART display and CAN demo data.
-- can.c and .h: simple bxCAN register driver.
-
-## Run on a PC
-
-From the project root with GCC installed:
+With GCC installed, run from the project folder:
 
 ```sh
-gcc -std=c11 -Wall -Wextra dashboard.c pc_main.c -o dashboard
+gcc -std=c11 -Wall -Wextra -Werror -pedantic dashboard.c pc_main.c -o dashboard
 ./dashboard
 ```
 
-Enter `55 3000 3 1` and press Enter:
+On Windows, run `dashboard.exe` (or `.\dashboard.exe` in PowerShell).
+
+Enter `55 3000 3 1`.
+
+Actual output from the GCC test run on 19 Dec 2026:
 
 ```text
+Simulated CAN frames:
+ID: 0x100 | DLC: 2 | Data: 37 00
+ID: 0x102 | DLC: 2 | Data: B8 0B
+ID: 0x101 | DLC: 1 | Data: 03
+ID: 0x103 | DLC: 1 | Data: 01
 Speed: 55 km/h | RPM: 3000 | Gear: 3 | Indicator: LEFT
 ```
 
-Run tests:
+RPM 3000 is 0x0BB8 in hexadecimal. The low byte B8 is stored first, then the high byte 0B. The decoder combines them using `data[0] | (data[1] << 8)`.
+
+## Verification
 
 ```sh
-gcc -std=c11 -Wall -Wextra dashboard.c test.c -o test
+gcc -std=c11 -Wall -Wextra -Werror -pedantic dashboard.c test.c -o test
 ./test
 ```
 
-## Test output
+Result: `All dashboard tests passed.`
 
-Actual output from the PC simulation and C unit tests.
+| Check | Result |
+| --- | --- |
+| Valid speed, RPM, gear and indicator | Pass |
+| Maximum values: 200 km/h, 6000 RPM | Pass |
+| Invalid speed, RPM, gear and indicator | Rejected |
+| Incorrect data length and unknown ID | Rejected |
 
-![PC simulation and unit test output](pc-test-output.png)
+Earlier PC simulation and C unit test output:
 
-This verifies the simulated dashboard logic only; STM32 hardware testing is pending.
+![PC simulation test evidence](pc-test-output.png)
 
-## Try on STM32F103
+This evidence verifies software logic only, not a physical CAN bus.
 
-1. Create a blank CMSIS/register-level STM32F103 project in STM32CubeIDE
-   with the correct startup file, linker script and CMSIS headers for the chip.
-2. Copy dashboard.c, dashboard.h, can.c, can.h and stm32_main.c into the project.
-   Add the source folder to the compiler include paths. Do not include pc_main.c or test.c.
-3. Keep the reset HSI 8 MHz clock, APB1 and APB2 undivided. Do not run a
-   generated HAL clock or peripheral configuration.
-4. Build and flash. For output, use a 3.3 V USB-UART adapter: PA9 to adapter RX
-   and common GND. Open a 9600 baud, 8N1 serial terminal.
-5. CAN silent loopback sends and receives frames internally; no transceiver
-   or vehicle connection is needed for this example.
+## Main source files
 
-The NUCLEO-L432KC has no built-in CAN peripheral. For that board, an external
-SPI CAN controller (such as MCP2515) with suitable 3.3 V logic and a CAN
-transceiver would require a different driver. The PC simulation works now
-without buying hardware.
+| File | Purpose |
+| --- | --- |
+| dashboard.h | CAN frame and dashboard structures |
+| dashboard.c | Pack, validate and decode messages |
+| pc_main.c | Simulated sender and terminal display |
+| test.c | Unit tests |
 
-## What to learn
+## Optional hardware reference
 
-- Structures, arrays and pointers.
-- Bit shifts and masking to encode/decode numeric signals.
-- CAN identifiers, data length and receive validation.
-- RCC, bxCAN mailbox registers and UART.
-- Debugging with internal loopback.
+`can.c`, `can.h` and `stm32_main.c` are an **untested STM32F103 CMSIS internal loopback example**. They are not required for the PC demo. To try them, use an STM32F103 CMSIS project with correct startup and linker files, an 8 MHz HSI clock and APB clocks undivided. UART output uses PA9 at 9600 baud, 8N1. Include dashboard.c and dashboard.h, but not the PC main or test file.
 
-## Reference
+The STM32L432KC does not have an integrated CAN controller. A compatible external CAN controller (e.g. MCP2515) and transceiver are needed to implement physical CAN communication on that board. Internal loopback alone does not verify a physical CAN bus.
 
-Project idea inspired by [ManishkumarR-cloud/Can-Based-Automotive-Dadhboard](https://github.com/ManishkumarR-cloud/Can-Based-Automotive-Dadhboard).
-This is a separately written learning implementation, not a copy of its PIC
-source code. Register reference: STMicroelectronics RM0008, bxCAN chapter.
+## Concepts covered
+
+- CAN standard ID, DLC and payload
+- C structures, arrays and pointers
+- Bit masking, shifting and little-endian data
+- Input validation and unit testing
+
+Project idea inspired by [original dashboard reference](https://github.com/ManishkumarR-cloud/Can-Based-Automotive-Dadhboard). This is a separately written learning implementation. STM32F103 register reference: STMicroelectronics RM0008, bxCAN chapter.
